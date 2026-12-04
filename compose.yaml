@@ -1,0 +1,5 @@
+services:
+  juice-shop:
+    image: docker.io/bkimminich/juice-shop:v20.5.0
+    ports:
+      - "127.0.0.1:${JUICE_SHOP_PORT:-3000}:3000"

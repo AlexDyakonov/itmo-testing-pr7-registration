@@ -1,0 +1,19 @@
+{
+  "name": "pr7-registration-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "description": "UI E2E регистрации в OWASP Juice Shop, ИТМО ПР7, индивидуальный вариант",
+  "scripts": {
+    "test": "playwright test --grep-invert @known-issue",
+    "test:all": "playwright test",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
