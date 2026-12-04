@@ -37,16 +37,21 @@ test.describe('Проверка email', () => {
 });
 
 test.describe('Проверка пароля', () => {
-  for (const [id, len] of [['REG-08', 4], ['REG-09', 41]]) {
-    test(`${id} пароль из ${len} символов: ошибка длины, регистрация недоступна`, async ({ page }) => {
-      const password = 'Aa1!x'.padEnd(len, 'y').slice(0, len);
-      const reg = new RegisterPage(page);
-      await reg.open();
-      await reg.fill({ email: uniqueEmail(), password, repeat: password, answer: 'Smith' });
-      await expect(reg.fieldError(reg.password)).toHaveText('Password must be 5-40 characters long.');
-      await expect(reg.submit).toBeDisabled();
-    });
-  }
+  test('REG-08 пароль из 4 символов: ошибка длины, регистрация недоступна', async ({ page }) => {
+    const reg = new RegisterPage(page);
+    await reg.open();
+    await reg.fill({ email: uniqueEmail(), password: 'Aa1!', repeat: 'Aa1!', answer: 'Smith' });
+    await expect(reg.fieldError(reg.password)).toHaveText('Password must be 5-40 characters long.');
+    await expect(reg.submit).toBeDisabled();
+  });
+
+  test('REG-09 в поле пароля нельзя ввести больше 40 символов', async ({ page }) => {
+    const reg = new RegisterPage(page);
+    await reg.open();
+    await reg.password.fill('Aa1!'.padEnd(41, 'y'));
+    await expect(reg.password).toHaveValue('Aa1!'.padEnd(40, 'y'));
+    await expect(reg.fieldError(reg.password)).toHaveCount(0);
+  });
 
   test('REG-10 пустой пароль: подсказка об обязательном поле', async ({ page }) => {
     const reg = new RegisterPage(page);
@@ -82,9 +87,11 @@ test.describe('Проверка пароля', () => {
     await reg.adviceToggle.click();
     const info = page.locator('app-password-strength-info');
     await expect(info).toBeVisible();
-    await expect(info).toContainText(/lower case/i);
-    await expect(info).toContainText(/upper case/i);
-    await expect(info).toContainText(/digit/i);
+    await expect(info).toContainText('contains at least one lower character');
+    await expect(info).toContainText('contains at least one upper character');
+    await expect(info).toContainText('contains at least one digit');
+    await expect(info).toContainText('contains at least one special character');
+    await expect(info).toContainText('contains at least 8 characters');
   });
 });
 
